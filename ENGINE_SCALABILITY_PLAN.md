@@ -9,9 +9,11 @@ One shared Python engine contains calculations, scoring methodology, ranking, si
 3. Set filters.include and filters.exclude using existing source columns and exact values from the input workbook. A filter value may be one value or a list.
 4. Keep column_map aligned with the integrated data workbook.
 5. Select asset_class.source: category_column or scheme_name_rules. If scheme_name_rules is selected, define ordered keyword rules in the same JSON file.
-6. Run python scripts/run_engine.py --config engine_configs/debt.json.
+6. Run python scripts/run_all_engines.py. The runner automatically discovers every enabled *.json profile. Template files ending in .template.json are ignored.
 
-Adding a new profile does not require copying the engine or changing its scoring code. A code change is needed only if a genuinely new calculation or a new type of data operation is required.
+For a single profile, run python scripts/run_engine.py --config engine_configs/debt.json.
+
+Adding a new enabled JSON profile does not require copying the engine or changing the shared runner or workflow. A code change is needed only if a genuinely new calculation or a new type of data operation is required.
 
 ## Fixed JSON structure
 Every profile uses the same fields: enabled, engine_id, display_name, input_file, output_file, filters, column_map and asset_class.
@@ -20,7 +22,7 @@ Every profile uses the same fields: enabled, engine_id, display_name, input_file
 - column_map: point calculations to the input workbook columns.
 - asset_class: choose category-based or scheme-name-rule-based grouping.
 
-If a configured filter column is missing, the engine stops with a clear error rather than silently running the wrong selection.
+If a configured filter column is missing, the engine stops with a clear error rather than silently running the wrong selection. Duplicate engine IDs also stop the all-engine runner.
 
 ## Separation
 JSON is for data selection and data interpretation. Mathematical methodology remains fixed in the shared engine. Changes to weights, scoring formulas, quality thresholds or ranking methodology are common-engine changes and must be tested across all profiles.
