@@ -26,6 +26,9 @@ jobs:
           pip install -r requirements.txt
 
       - name: Download data file
+        env:
+          AMFI_DRIVE_DOWNLOAD_URL: https://script.google.com/macros/s/AKfycbxW7pMKo31XDwlIaAPCDvr6AogH8SoFDCjTHeL0T59k68PI4yiDmq0LjllY_HRNvx6S/exec
+          AMFI_DRIVE_UPLOAD_TOKEN: ${{ secrets.AMFI_DRIVE_UPLOAD_TOKEN }}
         run: |
           python scripts/download_data.py
 
