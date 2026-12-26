@@ -1,37 +1,35 @@
-# Scalable MF ranking configuration pilot
+# Scalable mutual-fund ranking engine
 
-This branch is a safe design pilot. It does not change the production ranking scripts or their scheduled workflows.
+## The rule
+One shared Python engine contains calculations, scoring methodology, ranking, signals and workbook generation. Per-engine JSON profiles only select and interpret rows from the common input data and set the output destination. Scoring weights, quality thresholds and formulas stay in the shared engine.
 
-## Fixed configuration structure
+## Adding engine number 4, 5 or 6
+1. Copy engine_configs/index.template.json to a new file, e.g. engine_configs/debt.json.
+2. Set enabled=true and update engine_id, display_name, input_file and output_file.
+3. Set filters.include and filters.exclude using existing source columns and exact values from the input workbook. A filter value may be one value or a list.
+4. Keep column_map aligned with the integrated data workbook.
+5. Select asset_class.source: category_column or scheme_name_rules. If scheme_name_rules is selected, define ordered keyword rules in the same JSON file.
+6. Run python scripts/run_engine.py --config engine_configs/debt.json.
 
-Every engine profile uses the same keys:
-- `filters`: values applied to the existing source columns.
-- `quality_filters`: shared eligibility thresholds.
-- `weights`: momentum, quality and composite weights.
-- `trend_bonus`: common trend adjustment.
-- `column_map`: shared source-to-engine field mapping.
-- `asset_class`: same structure for every engine; `source` selects the existing method and `rules` carries optional name-matching rules.
-- `input_file` and `output_file`: run-specific file names.
+Adding a new profile does not require copying the engine or changing its scoring code. A code change is needed only if a genuinely new calculation or a new type of data operation is required.
 
-The profile changes values, not the schema. This is the fixed exception contract intended to support future engines such as Index Mutual Funds.
+## Fixed JSON structure
+Every profile uses the same fields: enabled, engine_id, display_name, input_file, output_file, filters, column_map and asset_class.
+- filters.include: retain rows matching configured source columns.
+- filters.exclude: remove rows matching configured source columns.
+- column_map: point calculations to the input workbook columns.
+- asset_class: choose category-based or scheme-name-rule-based grouping.
 
-## What the first comparison found
+If a configured filter column is missing, the engine stops with a clear error rather than silently running the wrong selection.
 
-- Hybrid and Equity ranking scripts are effectively identical; the meaningful configuration difference is `cat_level_2` (Hybrid Scheme vs Equity Scheme).
-- Other uses the same main scoring settings and filter structure, but its asset-class assignment currently uses scheme-name rules instead of the category column. This difference is represented explicitly in the same `asset_class` configuration field.
-- The three repositories currently download the same input workbook using the same helper script.
+## Separation
+JSON is for data selection and data interpretation. Mathematical methodology remains fixed in the shared engine. Changes to weights, scoring formulas, quality thresholds or ranking methodology are common-engine changes and must be tested across all profiles.
 
-## Index Mutual Funds
+## Current comparison
+- Hybrid and Equity scripts have the same scoring code and workbook structure; their principal difference is the scheme-category filter.
+- Other uses the same scoring calculations but derives asset class from scheme-name keyword rules. The common runner preserves this using the same asset_class field.
+- The existing repositories' download helpers still point to the older amfi-analytics-engine output URL. This needs alignment to the approved output location from the new data pipeline before production cutover.
+- The Index profile is a disabled template until exact source category values are confirmed. No taxonomy has been guessed.
 
-Do not activate an Index profile until we confirm the exact source-column value(s) from the integrated data. Index funds may be represented as a level-3 category rather than a separate level-2 scheme group. The same profile schema will be reused; only filter values and any required asset-class rule values should differ.
-
-## Next implementation steps
-
-1. Complete a full code comparison, including workbook output layout and edge cases.
-2. Move the common ranking code into a shared core so there is only one scoring implementation.
-3. Make the core load one profile by engine ID.
-4. Keep each engine's output name and existing filters.
-5. Run all three profiles against the same input and compare against current workbooks before switching production workflows.
-6. Add Index and future engines by adding profiles, not copying the ranking script.
-
-No production workflow or output has been changed by this pilot branch.
+## Safety
+This work is on scalable-engine-config-pilot. Existing production scripts, workflows, schedules and published ranking outputs are untouched. Before switching production, compare every output sheet and ranked row against the current three engines using the same input workbook.
