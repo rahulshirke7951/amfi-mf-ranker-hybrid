@@ -1,6 +1,3 @@
-# In the score_funds() function, find this line: df["_asset_class"] = df[COLUMN_MAP["scheme_name"]].apply(assign_asset_tag) 
-# Replace it with: df["_asset_class"] = df["_cat"]
-
 import argparse
 import json
 import os
