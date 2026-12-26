@@ -1,0 +1,177 @@
+{
+  "input_file": "dashboard_data.xlsx",
+  "quality_filters": {
+    "cagr_2y_min": 0.1,
+    "cagr_3y_min": 0.12,
+    "min_1y_return": -30
+  },
+  "weights": {
+    "momentum": {
+      "return_6m": 0.3,
+      "return_3m": 0.2,
+      "return_1y": 0.25,
+      "return_1m": 0.25
+    },
+    "quality": {
+      "return_1y": 0.25,
+      "return_2y": 0.3,
+      "return_3y": 0.45
+    },
+    "composite": {
+      "engine1_momentum": 0.55,
+      "engine2_quality": 0.45
+    }
+  },
+  "trend_bonus": 5,
+  "column_map": {
+    "scheme_name": "scheme_name",
+    "category": "cat_level_3",
+    "amc": "amc_name",
+    "return_1m": "return_30d",
+    "return_3m": "return_90d",
+    "return_6m": "return_180d",
+    "return_1y": "return_365d",
+    "return_2y": "return_730d",
+    "return_3y": "return_1095d",
+    "nav": "latest_nav"
+  },
+  "engine_id": "other",
+  "display_name": "Other Mutual Funds",
+  "filters": {
+    "cat_level_1": "Open Ended Schemes",
+    "cat_level_2": "Other Scheme",
+    "plan_type": "Regular",
+    "option_type": "Growth"
+  },
+  "asset_class": {
+    "source": "scheme_name_rules",
+    "rules": [
+      {
+        "tag": "Silver",
+        "contains": [
+          "silver"
+        ],
+        "priority": 1
+      },
+      {
+        "tag": "Gold",
+        "contains": [
+          "gold"
+        ],
+        "priority": 2
+      },
+      {
+        "tag": "G-SEC",
+        "contains": [
+          "g-sec",
+          "gsec"
+        ],
+        "priority": 3
+      },
+      {
+        "tag": "GILT",
+        "contains": [
+          "gilt"
+        ],
+        "priority": 4
+      },
+      {
+        "tag": "NASDAQ",
+        "contains": [
+          "nasdaq",
+          "nq100",
+          "nq 100"
+        ],
+        "priority": 5
+      },
+      {
+        "tag": "S&P 500",
+        "contains": [
+          "s&p 500",
+          "s&p500",
+          "s&p 50"
+        ],
+        "priority": 6
+      },
+      {
+        "tag": "International",
+        "contains": [
+          "overseas",
+          "global",
+          "hang seng",
+          "china",
+          "greater china",
+          "world",
+          "emerging market"
+        ],
+        "priority": 7
+      },
+      {
+        "tag": "Pharma/Healthcare",
+        "contains": [
+          "pharma",
+          "healthcare",
+          "health"
+        ],
+        "priority": 8
+      },
+      {
+        "tag": "Technology",
+        "contains": [
+          "tech",
+          "artificial intelligence",
+          "ai ",
+          "fang",
+          "digital"
+        ],
+        "priority": 9
+      },
+      {
+        "tag": "Commodities",
+        "contains": [
+          "commodit",
+          "metal",
+          "energy",
+          "mining",
+          "oil",
+          "gas"
+        ],
+        "priority": 10
+      },
+      {
+        "tag": "Infrastructure",
+        "contains": [
+          "infra",
+          "infrastructure"
+        ],
+        "priority": 11
+      },
+      {
+        "tag": "Banking/Financial",
+        "contains": [
+          "bank",
+          "financial",
+          "psu bank",
+          "private bank"
+        ],
+        "priority": 12
+      },
+      {
+        "tag": "Index Fund",
+        "contains": [
+          "index",
+          "nifty",
+          "sensex",
+          "bse",
+          "midcap",
+          "smallcap",
+          "next 50",
+          "nifty 50",
+          "nifty50"
+        ],
+        "priority": 13
+      }
+    ]
+  },
+  "output_file": "output/mf_ranked_Other.xlsx"
+}
