@@ -1,0 +1,53 @@
+name: Validate shared engine against production rankers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-rankers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out shared-engine pilot
+        uses: actions/checkout@v4
+      - name: Check out legacy Hybrid ranker
+        uses: actions/checkout@v4
+        with:
+          repository: rahulshirke7951/amfi-mf-ranker-hybrid
+          ref: main
+          path: legacy/hybrid
+      - name: Check out legacy Equity ranker
+        uses: actions/checkout@v4
+        with:
+          repository: rahulshirke7951/amf-mf-ranker-equity
+          ref: main
+          path: legacy/equity
+      - name: Check out legacy Other ranker
+        uses: actions/checkout@v4
+        with:
+          repository: rahulshirke7951/amfi-mf-ranker-other
+          ref: main
+          path: legacy/other
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install pandas openpyxl requests
+      - name: Download production workbook from Google Drive
+        run: python scripts/download_data.py
+        env:
+          AMFI_DRIVE_DOWNLOAD_URL: ${{ secrets.AMFI_DRIVE_DOWNLOAD_URL }}
+          AMFI_DRIVE_UPLOAD_TOKEN: ${{ secrets.AMFI_DRIVE_UPLOAD_TOKEN }}
+      - name: Run existing rankers against the same workbook
+        run: |
+          for engine in hybrid equity other; do
+            cp dashboard_data.xlsx "legacy/$engine/dashboard_data.xlsx"
+            (cd "legacy/$engine" && python scripts/mf_fund_ranker.py)
+          done
+      - name: Run shared engine
+        run: python scripts/run_all_engines.py
+      - name: Compare all outputs
+        run: python scripts/compare_ranker_outputs.py
