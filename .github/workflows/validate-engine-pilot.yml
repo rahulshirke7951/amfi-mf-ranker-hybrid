@@ -1,0 +1,52 @@
+name: Validate scalable engine pilot
+
+on:
+  push:
+    branches:
+      - scalable-engine-config-pilot
+    paths:
+      - 'scripts/run_engine.py'
+      - 'scripts/run_all_engines.py'
+      - 'engine_configs/**'
+      - '.github/workflows/validate-engine-pilot.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pilot branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install required packages
+        run: python -m pip install pandas openpyxl
+      - name: Check Python syntax
+        run: python -m py_compile scripts/run_engine.py scripts/run_all_engines.py
+      - name: Validate JSON profiles
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          required = {"enabled", "engine_id", "display_name", "input_file", "output_file", "filters", "column_map", "asset_class"}
+          profiles = []
+          for path in sorted(Path("engine_configs").glob("*.json")):
+              if path.name.endswith(".template.json"):
+                  continue
+              data = json.loads(path.read_text(encoding="utf-8"))
+              missing = required - data.keys()
+              if missing:
+                  raise SystemExit(f"{path}: missing {sorted(missing)}")
+              profiles.append(data)
+          ids = [p["engine_id"] for p in profiles]
+          if len(ids) != len(set(ids)):
+              raise SystemExit("Duplicate engine_id values")
+          if set(ids) != {"hybrid", "equity", "other"}:
+              raise SystemExit(f"Unexpected enabled/profile set: {ids}")
+          schemas = [set(p) for p in profiles]
+          if not all(s == schemas[0] for s in schemas):
+              raise SystemExit("Engine profiles do not share the same top-level schema")
+          print(f"Validated {len(profiles)} enabled engine profiles: {', '.join(ids)}")
+          PY
