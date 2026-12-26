@@ -1,26 +1,30 @@
-import os
+"""Securely download dashboard_data.xlsx from the Google Drive Apps Script endpoint."""
+import base64, os, zipfile
+from pathlib import Path
 import requests
 
-DATA_URL = "https://raw.githubusercontent.com/rahulshirke7951/amfi-analytics-engine/main/output/dashboard_data.xlsx"
-SAVE_PATH = "dashboard_data.xlsx"   # IMPORTANT: same as your main script
+URL = os.environ["AMFI_DRIVE_DOWNLOAD_URL"]
+TOKEN = os.environ["AMFI_DRIVE_UPLOAD_TOKEN"]
+OUTPUT = Path("dashboard_data.xlsx")
 
-def download_file():
-    print("📥 Checking data file...")
-
-    if os.path.exists(SAVE_PATH):
-        print("✅ File already exists. Skipping download.")
-        return
-
-    print("⬇️ Downloading dashboard_data.xlsx...")
-
-    response = requests.get(DATA_URL)
-
-    if response.status_code == 200:
-        with open(SAVE_PATH, "wb") as f:
-            f.write(response.content)
-        print("✅ Download complete.")
-    else:
-        raise Exception(f"❌ Failed to download file. Status: {response.status_code}")
+def main():
+    response = requests.post(URL, json={"action": "download_dashboard", "token": TOKEN}, timeout=180)
+    response.raise_for_status()
+    payload = response.json()
+    if not payload.get("ok") or payload.get("filename") != OUTPUT.name or not payload.get("contentBase64"):
+        raise RuntimeError(f"Unexpected Google Drive download response: {payload}")
+    raw = base64.b64decode(payload["contentBase64"], validate=True)
+    expected = payload.get("sizeBytes")
+    if expected is not None and len(raw) != int(expected):
+        raise RuntimeError(f"Size mismatch: expected {expected}, received {len(raw)}")
+    if len(raw) < 100:
+        raise RuntimeError("Downloaded workbook is unexpectedly small")
+    OUTPUT.write_bytes(raw)
+    with zipfile.ZipFile(OUTPUT) as zf:
+        bad = zf.testzip()
+        if bad:
+            raise RuntimeError(f"Workbook validation failed at {bad}")
+    print(f"Downloaded and verified {OUTPUT.name}: {len(raw):,} bytes")
 
 if __name__ == "__main__":
-    download_file()
+    main()
