@@ -1,28 +1,18 @@
 {
+  "enabled": true,
+  "engine_id": "equity",
+  "display_name": "Equity Mutual Funds",
   "input_file": "dashboard_data.xlsx",
-  "quality_filters": {
-    "cagr_2y_min": 0.1,
-    "cagr_3y_min": 0.12,
-    "min_1y_return": -30
-  },
-  "weights": {
-    "momentum": {
-      "return_6m": 0.3,
-      "return_3m": 0.2,
-      "return_1y": 0.25,
-      "return_1m": 0.25
+  "output_file": "output/mf_ranked_Equity.xlsx",
+  "filters": {
+    "include": {
+      "cat_level_1": "Open Ended Schemes",
+      "cat_level_2": "Equity Scheme",
+      "plan_type": "Regular",
+      "option_type": "Growth"
     },
-    "quality": {
-      "return_1y": 0.25,
-      "return_2y": 0.3,
-      "return_3y": 0.45
-    },
-    "composite": {
-      "engine1_momentum": 0.55,
-      "engine2_quality": 0.45
-    }
+    "exclude": {}
   },
-  "trend_bonus": 5,
   "column_map": {
     "scheme_name": "scheme_name",
     "category": "cat_level_3",
@@ -35,17 +25,8 @@
     "return_3y": "return_1095d",
     "nav": "latest_nav"
   },
-  "engine_id": "equity",
-  "display_name": "Equity Mutual Funds",
-  "filters": {
-    "cat_level_1": "Open Ended Schemes",
-    "cat_level_2": "Equity Scheme",
-    "plan_type": "Regular",
-    "option_type": "Growth"
-  },
   "asset_class": {
     "source": "category_column",
     "rules": []
-  },
-  "output_file": "output/mf_ranked_Equity.xlsx"
+  }
 }
