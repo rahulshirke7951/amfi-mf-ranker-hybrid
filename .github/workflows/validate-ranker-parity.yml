@@ -1,6 +1,13 @@
 name: Validate shared engine against production rankers
 
 on:
+  push:
+    branches:
+      - scalable-engine-config-pilot
+    paths:
+      - '.github/workflows/validate-ranker-parity.yml'
+      - 'scripts/**'
+      - 'engine_configs/**'
   workflow_dispatch:
 
 permissions:
@@ -39,7 +46,7 @@ jobs:
       - name: Download production workbook from Google Drive
         run: python scripts/download_data.py
         env:
-          AMFI_DRIVE_DOWNLOAD_URL: ${{ secrets.AMFI_DRIVE_DOWNLOAD_URL }}
+          AMFI_DRIVE_DOWNLOAD_URL: https://script.google.com/macros/s/AKfycbxW7pMKo31XDwlIaAPCDvr6AogH8SoFDCjTHeL0T59k68PI4yiDmq0LjllY_HRNvx6S/exec
           AMFI_DRIVE_UPLOAD_TOKEN: ${{ secrets.AMFI_DRIVE_UPLOAD_TOKEN }}
       - name: Run existing rankers against the same workbook
         run: |
