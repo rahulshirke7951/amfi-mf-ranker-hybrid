@@ -1,0 +1,33 @@
+{
+  "enabled": false,
+  "engine_id": "index",
+  "display_name": "Index Mutual Funds",
+  "input_file": "dashboard_data.xlsx",
+  "output_file": "output/mf_ranked_index.xlsx",
+  "filters": {
+    "include": {
+      "cat_level_1": "Open Ended Schemes",
+      "cat_level_2": "REPLACE_WITH_CONFIRMED_VALUE",
+      "plan_type": "Regular",
+      "option_type": "Growth"
+    },
+    "exclude": {}
+  },
+  "column_map": {
+    "scheme_name": "scheme_name",
+    "category": "cat_level_3",
+    "amc": "amc_name",
+    "return_1m": "return_30d",
+    "return_3m": "return_90d",
+    "return_6m": "return_180d",
+    "return_1y": "return_365d",
+    "return_2y": "return_730d",
+    "return_3y": "return_1095d",
+    "nav": "latest_nav"
+  },
+  "asset_class": {
+    "source": "category_column",
+    "rules": []
+  },
+  "instructions": "Template only. Confirm exact category values in the input data, then set enabled=true. Keep the same schema. Do not change scoring code."
+}
